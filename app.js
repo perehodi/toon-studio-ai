@@ -726,6 +726,7 @@ $("restoreProject").onclick = () => {
 $("name").onchange = save;
 $("prompt").oninput = () => {
   try {
+    saveCurrent(localStorage, project);
     saveDraft(localStorage, project.id, $("prompt").value);
   } catch {
     notify("Не удалось сохранить черновик. Скопируйте текст перед закрытием.");

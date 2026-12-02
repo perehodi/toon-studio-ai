@@ -75,6 +75,12 @@ try {
       .fill(
         "Ледяной мост исчезает.\nПутник: «Стой! Где мост?» Он останавливается.\nРассказчик: Наступила тишина.",
       );
+    const draftText = await page.locator("#prompt").inputValue();
+    await page.reload();
+    await page.waitForFunction(
+      () => document.querySelector("#visualStatus").textContent.length > 0,
+    );
+    assert.equal(await page.locator("#prompt").inputValue(), draftText);
     await page.locator("#generateBtn").click();
     assert.equal(await page.locator("[data-shot]").count(), 3);
     await page.locator("#play").click();
@@ -134,6 +140,7 @@ try {
     await page.locator("#history").selectOption(saved.id);
     await page.locator("#restoreProject").click();
     assert.equal(await page.locator("[data-shot]").count(), 4);
+    assert.equal(await page.locator("#prompt").inputValue(), saved.prompt);
     const download = page.waitForEvent("download");
     await page.locator("#download").click();
     assert.equal(
