@@ -1,1 +1,0 @@
-Toon Studio AI v3: голоса персонажей и рассказчика через Web Speech API Safari. Разместите index.html на GitHub Pages. Системные голоса не экспортируются в WebM. Доступность голосов зависит от iPhone. Сохранение проекта через JSON.
