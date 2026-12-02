@@ -1,25 +1,53 @@
-# Toon Studio AI v5
+# Toon Studio AI 2.0 — этап 1
 
-Free, static GitHub Pages prototype for iPhone. No API keys, paid services or server required.
+Существующий статический редактор Canvas/JavaScript с исправленным разделением сценария и речи. Работает без API-ключей и платных вызовов. Это **не универсальная AI-генерация мультфильмов**: языковая, графическая и голосовая модели пока не подключены.
 
-## Deploy
-Upload **index.html, style.css, app.js, providers.js** to the root of your GitHub repository, enable Settings > Pages > Deploy from branch > main > /(root). All four files must be uploaded together.
+## Как пользоваться
 
-## Features
-- 16:9 and 9:16 canvas with real layout, not CSS cropping
-- Separate storyboard cards and per-scene editor
-- Persistent character appearance, locations and fixed furniture coordinates
-- Basic collision avoidance (not a full rigid-body physics engine)
-- Browser speech synthesis for narrator or characters (not recorded to MP4)
-- Local autosave and JSON backup/restore
-- Video model adapter contracts only; Wan/Seedance/Omni are **not connected**
+Каждая непустая строка становится кадром. Описание остаётся только в раскадровке. В явно заданной реплике кавычки ограничивают произносимые слова:
 
-## Limitations
-- Local rules-based prompt splitting, not AI script generation
-- No reliable MP4 export, no background 32-minute render, no audio/video muxing
-- iOS speech synthesis depends on installed voices and Safari behavior
-- Browser local storage may be cleared; export JSON regularly
-- Free model inference is not guaranteed. Never place API secrets in frontend files.
+```text
+[Описание того, что происходит в кадре]
+Имя персонажа: «Первая фраза. Вторая фраза!» Описание последующего действия.
+Рассказчик: Явно заданный закадровый текст.
+```
 
-## Future backend
-Add authenticated job API, private credentials, budget gates, scene queue, persistent asset storage, render worker, audio mux and verified provider adapters. Require explicit confirmation before paid inference.
+Это синтаксис локального fallback, а не требование к будущему AI. Произвольный обычный текст сохраняется как описание, без автоматически придуманного мира или речи. `Имя: текст` без кавычек, старые реплики v5 и речь с ремарками требуют проверки и включения «Разрешить озвучку». У рассказчика без кавычек вся строка считается закадровым текстом: действия пишите отдельно или ограничьте речь кавычками. Неоднозначные случаи редактируйте вручную. Исходный текст доступен в редакторе и JSON.
+
+Новый проект не наследует прежних героев и декорации. Имя говорящего создаёт профиль голоса, но не предполагает внешность человека или его присутствие в кадре. Вы можете явно выбрать «простую фигуру человека», добавить процедурную локацию и выбрать персонажей в кадре. Без этого показывается пустая рабочая область с сообщением вне видео. Это не подмена генерации готовой сценой.
+
+## Что работает
+
+- Раскадровка и раздельное редактирование описания, речи, состава кадра, движения, камеры и длительности.
+- 16:9 / 9:16 с реальными размерами Canvas, ручная процедурная анимация и цвета.
+- Системная речь браузера, постоянный голос персонажа; описание не отправляется в TTS.
+- Автосохранение, исходный промпт, история при создании/импорте другого проекта, восстановление, JSON backup.
+- Импорт v5 без обрезания текста и удаления старого localStorage-ключа. Старую речь нужно проверить один раз.
+- Runtime-валидация v6, проверка ссылок и длительности до 32 минут / 600 кадров. Слишком большие данные отклоняются с объяснением.
+
+## Ограничения
+
+- Нет генерации произвольных изображений, LLM-режиссуры, эмоционального нейро-TTS, липсинка, музыки или звуковых эффектов.
+- Wan, Seedance и Omni — только прежние описания адаптеров, не подключения.
+- Экспорт **только JSON**. MP4 с аудио, серверный рендер и возобновляемые GPU-задачи пока отсутствуют.
+- Длительность реплик оценивается приблизительно; браузерная речь может обрываться при переходе к следующему кадру. При необходимости увеличьте длительность вручную.
+- Системные голоса и сохранения зависят от браузера. История занимает localStorage и может упереться в квоту. При ошибке архивации новый проект не заменяет текущий. Регулярно скачивайте JSON.
+- Проверка мобильной вёрстки Chromium не заменяет тест на реальном iPhone/Safari.
+
+## Разработка и GitHub Pages
+
+Production-зависимостей нет. Node.js 22+ нужен только для тестов/проверки сборки:
+
+```sh
+npm ci
+npm test
+npm run build
+# С установленным Chromium; путь можно изменить переменной CHROMIUM_PATH
+npm run test:browser
+```
+
+`build` проверяет синтаксис JavaScript/импорты и копирует статический сайт в `dist/`. Браузерные тесты используют именно эту сборку, включая путь `/toon-studio-ai/`.
+
+Для существующего Pages «Deploy from branch → main → /(root)» нужны **index.html, style.css, app.js, providers.js и вся папка src/**. Не загружайте только прежние четыре файла. Альтернативный хостинг может использовать содержимое `dist/`. Открывайте через HTTP, не `file://`. Не помещайте API-секреты в публичные файлы.
+
+[Аудит, причины ошибок, проверенные возможности и план следующих этапов](docs/AUDIT-AND-PLAN.md).
