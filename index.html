@@ -1,1 +1,188 @@
-<!doctype html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#101525"><title>Toon Studio AI 5</title><link rel="stylesheet" href="style.css"></head><body><main><header><h1>🎬 Toon Studio AI <small>v5</small></h1><p>Гибридная 2D-студия · работает на iPhone · без платных API</p></header><nav><a href="#generate">Генерация</a><a href="#board">Раскадровка</a><a href="#bible">Память мира</a><a href="#preview">Видео</a><a href="#models">AI-модели</a></nav><section id="generate"><h2>Проект и генерация</h2><label>Название</label><input id="name" value="Мой мультфильм"><label>Промпт / история</label><textarea id="prompt" rows="5" placeholder="Рассказчик: Я пришёл в офис. Димон идёт к двери. Босс сердится и машет рукой.\nБосс: Почему ты опоздал?\nДимон: Я пришёл вовремя!"></textarea><div class="grid"><div><label>Формат</label><select id="aspect"><option value="16:9">16:9 · YouTube</option><option value="9:16">9:16 · Shorts / TikTok</option></select></div><div><label>Целевая длительность</label><select id="duration"><option value="60">1 минута</option><option value="300">5 минут</option><option value="600">10 минут</option><option value="1920">32 минуты</option></select></div></div><div class="buttons"><button id="generateBtn">Создать раскадровку</button><button id="addScene" class="sub">+ Пустая сцена</button></div><p class="hint">Локальный режиссёр разбирает текст на сцены по простым правилам. Он не сочиняет автоматически 32 минуты уникального сюжета и не вызывает нейросеть.</p><div id="notice" role="status"></div></section><section id="board"><h2>Отдельная раскадровка</h2><p class="hint">Выбери кадр: можно менять действия, рассказчика, локацию и длительность независимо от остальных.</p><div id="shots" class="shots"></div><div id="editor"></div></section><section id="bible"><h2>Библия мультфильма</h2><p class="hint">Изменения здесь применяются ко всем сценам. Идентификаторы персонажей и координаты объектов остаются постоянными.</p><h3>Персонажи</h3><div id="characters"></div><button id="newCharacter" class="sub">+ Персонаж</button><h3>Локации и предметы</h3><div id="locations"></div><button id="newLocation" class="sub">+ Локация</button><button id="newProp" class="sub">+ Предмет в выбранную локацию</button></section><section id="preview"><h2>Предпросмотр <span id="aspectText">16:9</span></h2><div class="canvasWrap"><canvas id="screen" width="960" height="540" aria-label="Предпросмотр 2D-анимации"></canvas></div><div class="buttons"><button id="play">▶ Воспроизвести со звуком</button><button id="pause" class="sub">Ⅱ Пауза</button><button id="stop" class="sub">■ Стоп</button></div><input id="seek" type="range" min="0" max="1000" value="0"><div class="row"><span id="clock">00:00 / 00:00</span><span id="currentScene"></span></div><h3>Озвучка</h3><label>Голос рассказчика</label><select id="narratorVoice"></select><div class="grid"><div><label>Скорость речи</label><input id="rate" type="number" min="0.7" max="1.5" step="0.05" value="1.05"></div><div><label>Высота голоса</label><input id="pitch" type="number" min="0.5" max="1.8" step="0.1" value="1"></div></div><button id="testVoice" class="sub">Проверить голос</button><p class="hint">Озвучка через системные голоса Safari. Доступность зависит от iPhone; голос не записывается в видео. На изображении нет субтитров и подписей.</p></section><section id="models"><h2>Подключение нейросетей</h2><p>Режим «0 €» по умолчанию: никаких скрытых платных запросов.</p><div id="adapters"></div><p class="hint">Wan, Seedance и Omni — подготовленные интерфейсы адаптеров, не работающие подключения. Для реальной генерации потребуются официальные API или вычислительный сервер. Секретные ключи нельзя хранить в публичном HTML или GitHub Pages.</p></section><section><h2>Сохранение и передача ChatGPT</h2><div class="buttons"><button id="save">Сохранить на iPhone</button><button id="download" class="sub">Скачать проект JSON</button><button id="upload" class="sub">Загрузить JSON</button><input id="file" type="file" accept=".json,application/json" hidden></div><p class="hint">Экспорт JSON сохраняет раскадровку, персонажей, локации и настройки. Можно прислать файл в ChatGPT для редактирования. Автоматическое управление из чата пока не подключено.</p></section><footer>Toon Studio AI v5 · бесплатный локальный прототип · без платных вызовов</footer></main><script type="module" src="app.js"></script></body></html>
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101525" />
+    <title>Toon Studio AI 2.0 · этап 1</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>🎬 Toon Studio AI <small>2.0 · этап 1</small></h1>
+        <p>2D-редактор · адаптивный интерфейс · без платных API</p>
+      </header>
+      <nav>
+        <a href="#generate">Генерация</a><a href="#board">Раскадровка</a
+        ><a href="#bible">Память мира</a><a href="#preview">Видео</a
+        ><a href="#models">AI-модели</a>
+      </nav>
+      <section id="generate">
+        <h2>Проект и генерация</h2>
+        <label>Название</label
+        ><input id="name" maxlength="200" value="Мой мультфильм" /><label
+          >Промпт / история</label
+        ><textarea
+          id="prompt"
+          maxlength="50000"
+          rows="5"
+          placeholder="Описание событий — отдельными строками.&#10;Имя: «Только произносимые слова»&#10;Рассказчик: Только закадровая речь"
+        ></textarea>
+        <div class="grid">
+          <div>
+            <label>Формат</label
+            ><select id="aspect">
+              <option value="16:9">16:9 · YouTube</option>
+              <option value="9:16">9:16 · Shorts / TikTok</option>
+            </select>
+          </div>
+          <div>
+            <label>Целевая длительность</label
+            ><select id="duration">
+              <option value="60">1 минута</option>
+              <option value="300">5 минут</option>
+              <option value="600">10 минут</option>
+              <option value="1920">32 минуты</option>
+            </select>
+          </div>
+        </div>
+        <div class="buttons">
+          <button id="generateBtn">Создать новый проект из текста</button
+          ><button id="addScene" class="sub">+ Пустая сцена</button>
+        </div>
+        <p class="hint">
+          Локальный режиссёр разбирает текст на сцены по простым правилам. Он не
+          сочиняет автоматически 32 минуты уникального сюжета и не вызывает
+          нейросеть.
+        </p>
+        <p class="hint">
+          Каждая непустая строка — отдельный кадр. Описания не озвучиваются.
+          Реплика: Имя: «слова». Без кавычек реплика ждёт подтверждения в
+          редакторе. Рассказчик: — явный закадровый текст; действия пишите
+          отдельно. Создание нового проекта сохраняет предыдущий в истории.
+        </p>
+        <p id="parseWarnings" class="hint" role="status"></p>
+        <div id="notice" role="status"></div>
+      </section>
+      <section id="board">
+        <h2>Отдельная раскадровка</h2>
+        <p class="hint">
+          Выбери кадр: можно менять действия, рассказчика, локацию и
+          длительность независимо от остальных.
+        </p>
+        <div id="shots" class="shots"></div>
+        <div id="editor"></div>
+      </section>
+      <section id="bible">
+        <h2>Библия мультфильма</h2>
+        <p class="hint">
+          Изменения здесь применяются ко всем сценам. Идентификаторы персонажей
+          и координаты объектов остаются постоянными.
+        </p>
+        <h3>Персонажи</h3>
+        <div id="characters"></div>
+        <button id="newCharacter" class="sub">+ Процедурный персонаж</button>
+        <h3>Локации и предметы</h3>
+        <div id="locations"></div>
+        <button id="newLocation" class="sub">+ Процедурная локация</button
+        ><button id="newProp" class="sub">+ Предмет в выбранную локацию</button>
+      </section>
+      <section id="preview">
+        <h2>Предпросмотр <span id="aspectText">16:9</span></h2>
+        <p id="visualStatus" class="hint" role="status"></p>
+        <div class="canvasWrap">
+          <canvas
+            id="screen"
+            width="960"
+            height="540"
+            aria-label="Предпросмотр 2D-анимации"
+          ></canvas>
+        </div>
+        <div class="buttons">
+          <button id="play">▶ Воспроизвести со звуком</button
+          ><button id="pause" class="sub">Ⅱ Пауза</button
+          ><button id="stop" class="sub">■ Стоп</button>
+        </div>
+        <input id="seek" type="range" min="0" max="1000" value="0" />
+        <div class="row">
+          <span id="clock">00:00 / 00:00</span><span id="currentScene"></span>
+        </div>
+        <h3>Озвучка</h3>
+        <label>Голос рассказчика</label
+        ><select id="narratorVoice"></select>
+        <div class="grid">
+          <div>
+            <label>Скорость речи</label
+            ><input
+              id="rate"
+              type="number"
+              min="0.7"
+              max="1.5"
+              step="0.05"
+              value="1.05"
+            />
+          </div>
+          <div>
+            <label>Высота голоса</label
+            ><input
+              id="pitch"
+              type="number"
+              min="0.5"
+              max="1.8"
+              step="0.1"
+              value="1"
+            />
+          </div>
+        </div>
+        <button id="testVoice" class="sub">Проверить голос</button>
+        <p class="hint">
+          Озвучка через системные голоса Safari. Доступность зависит от iPhone;
+          голос не записывается в видео. На изображении нет субтитров и
+          подписей.
+        </p>
+      </section>
+      <section id="models">
+        <h2>Подключение нейросетей</h2>
+        <p>Режим «0 €» по умолчанию: никаких скрытых платных запросов.</p>
+        <div id="adapters"></div>
+        <p class="hint">
+          Wan, Seedance и Omni — подготовленные интерфейсы адаптеров, не
+          работающие подключения. Для реальной генерации потребуются официальные
+          API или вычислительный сервер. Секретные ключи нельзя хранить в
+          публичном HTML или GitHub Pages.
+        </p>
+      </section>
+      <section>
+        <h2>Сохранение и передача ChatGPT</h2>
+        <label for="history">История проектов на этом устройстве</label
+        ><select id="history"></select
+        ><button id="restoreProject" class="sub">Восстановить проект</button>
+        <div class="buttons">
+          <button id="save">Сохранить на iPhone</button
+          ><button id="download" class="sub">Скачать проект JSON</button
+          ><button id="upload" class="sub">Загрузить JSON</button
+          ><input
+            id="file"
+            type="file"
+            accept=".json,application/json"
+            hidden
+          />
+        </div>
+        <p class="hint">
+          Экспорт JSON сохраняет раскадровку, персонажей, локации и настройки.
+          Можно прислать файл в ChatGPT для редактирования. Автоматическое
+          управление из чата пока не подключено.
+        </p>
+      </section>
+      <footer>
+        Toon Studio AI 2.0 · этап 1 · бесплатный локальный прототип · без
+        платных вызовов
+      </footer>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
